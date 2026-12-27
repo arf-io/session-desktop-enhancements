@@ -1,0 +1,33 @@
+# The patch is applied to the pinned Session Desktop, the whole program is compiled, and the patch's own
+# tests run. Standard runners, no secret, read access only.
+name: CI
+
+on:
+  push:
+    branches: [integration, check/integration]
+  pull_request:
+    branches: [main, integration]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: node:24-bookworm
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Apply to upstream, compile, test
+        run: ci/test.sh /tmp/upstream
